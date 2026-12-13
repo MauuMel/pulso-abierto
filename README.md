@@ -1,54 +1,105 @@
-# Pulso Abierto – React + Vite + TypeScript
+# Pulso Abierto
 
-Evolución del proyecto de la Actividad 2 para la Actividad 3 de Programación Web.
+Pulso Abierto es una aplicación web desarrollada con React y TypeScript que consulta y muestra las cotizaciones en dólares estadounidenses de Bitcoin, Ethereum y Solana. Permite navegar al detalle de cada activo, buscar y filtrar resultados, administrar criptomonedas favoritas y conservar esa selección entre visitas mediante almacenamiento local.
 
-## Requisitos e instalación
+**Aplicación publicada:** https://pulso-abierto-eight.vercel.app
 
-- Node.js 20.19+ o 22.12+
-- npm
+## Tecnologías principales
+
+- React 19 y TypeScript.
+- Vite 6 como herramienta de desarrollo y build.
+- React Router para la navegación entre el listado y las páginas de detalle.
+- Zustand para el estado global de favoritos y su persistencia en `localStorage`.
+- Zod para la validación del formulario.
+- Vitest, jsdom y Testing Library para las pruebas automatizadas.
+- CoinGecko API para consultar las cotizaciones.
+- Vercel para el despliegue.
+
+## Requisitos
+
+- Node.js compatible con las dependencias del proyecto (se utilizó Node.js 26.13.0 durante esta actividad).
+- npm.
+
+## Instalación
+
+Clonar el repositorio y acceder a la carpeta del proyecto. Luego instalar las dependencias con:
 
 ```bash
-npm install
+npm ci
+```
+
+## Ejecutar en desarrollo
+
+```bash
 npm run dev
 ```
 
-Verificación de tipos, pruebas automatizadas y compilación:
+Vite mostrará en la terminal la dirección local para abrir la aplicación en el navegador.
+
+## Pruebas automatizadas
+
+```bash
+npm run test
+```
+
+Las pruebas están ubicadas en `src/test/` y cubren el servicio de cotizaciones y funcionalidades de la interfaz.
+
+## Verificación de tipos
 
 ```bash
 npm run typecheck
-npm run test
+```
+
+## Generar el build productivo
+
+```bash
 npm run build
 ```
 
-## Organización
+El comando ejecuta primero `tsc --noEmit` y luego `vite build`. Los archivos de producción se generan en `dist/`.
 
-- `src/main.tsx`: punto de entrada y `BrowserRouter`.
-- `src/App.tsx`: encabezado, pie y rutas.
-- `src/pages/HomePage.tsx`: consulta, filtros y estados de la vista.
-- `src/pages/CryptoDetailPage.tsx`: detalle, cotización, favorito y reintento.
-- `src/stores/favoritesStore.ts`: store tipado de Zustand con cambio inmutable y persistencia selectiva de favoritos.
-- `src/components/QueryControls.tsx`: formulario controlado y validación Zod.
-- `src/components/OperationStatus.tsx`: mensajes de estado y reintento.
-- `src/components/CryptoList.tsx`: resultados derivados del precio, búsqueda y filtro.
-- `src/components/CryptoCard.tsx`: tarjeta y control de favorito.
-- `src/services/cryptoService.ts`: acceso `fetch`, control de `response.ok`, parseo y validación de datos.
-- `src/test/`: pruebas de UI y del servicio con Vitest y Testing Library.
+## Probar el build localmente
 
-## Estado y datos
+Después de generar el build, ejecutar:
 
-Los favoritos se comparten entre listado y detalle con Zustand y se guardan en `localStorage`. La búsqueda y filtros pertenecen a la interfaz de consulta; carga, error y cotizaciones permanecen locales. La cantidad de resultados se calcula a partir de los datos visibles. Los componentes no conocen la URL de CoinGecko.
+```bash
+npm run preview
+```
 
-## API y rutas
+Vite iniciará un servidor local para comprobar la versión productiva.
 
-CoinGecko: `https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana&vs_currencies=usd`.
+> El proyecto no define actualmente un script `lint`; por eso no corresponde ejecutar `npm run lint`.
 
-- `/`: consulta y resultados.
+## API y variables de entorno
+
+La aplicación consulta la API pública de CoinGecko desde el servicio ubicado en `src/services/cryptoService.ts`. La URL utilizada es:
+
+`https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana&vs_currencies=usd`
+
+El proyecto no utiliza variables de entorno propias (`VITE_*`) para esta configuración. La API pública puede aplicar límites temporales de solicitudes.
+
+## Rutas principales
+
+- `/`: listado, consulta y controles de búsqueda/filtro.
 - `/criptomonedas/:id`: detalle de Bitcoin, Ethereum o Solana.
-- `*`: página no encontrada.
+- Cualquier otra ruta: página de contenido no encontrado.
 
-## Modos de demostración
+El archivo `vercel.json` contiene una regla de rewrite que entrega `index.html` para las rutas de la SPA. Esto permite que las rutas de detalle se abran directamente o se recarguen en Vercel sin producir un error 404 del servidor; React Router resuelve luego la ruta correspondiente.
 
-- `/?demo=empty`: simula una respuesta válida sin cotizaciones.
-- `/?demo=error`: reproduce un error en el primer intento y muestra el reintento. El intento posterior consulta la API.
+## Mejora de mantenibilidad realizada
 
-CoinGecko puede limitar temporalmente el acceso a su API pública.
+Se identificó lógica y presentación duplicadas para el botón de favoritos en `CryptoCard.tsx` y `CryptoDetailPage.tsx`. Se creó el componente compartido `src/components/FavoriteButton.tsx`, que centraliza el marcado, los atributos de accesibilidad y la acción de alternar el estado. Ambos componentes utilizan ahora esa implementación común.
+
+La modificación se verificó ejecutando las pruebas automatizadas y generando el build productivo. También se comprobó manualmente que el botón conserve su funcionamiento en el listado y en la vista de detalle, y que la persistencia de favoritos continúe operativa.
+
+## Verificación final
+
+Verificaciones realizadas para la Actividad 4:
+
+- **Recorridos funcionales iniciales:** aprobados; se comprobó la consulta de las tres criptomonedas, navegación listado/detalle/regreso, favoritos al cambiar de vista y después de recargar, formulario y validación, y vistas móvil y escritorio.
+- **Pruebas automatizadas:** `npm run test`; 6 pruebas aprobadas (2 en `cryptoService.test.ts` y 4 en `activity3.test.tsx`).
+- **Build productivo:** `npm run build`; compilación completada correctamente y carpeta `dist/` generada. Durante el build se mostraron advertencias de Rollup sobre la ubicación de anotaciones `@__PURE__` en archivos de Zod; fueron advertencias no bloqueantes y no impidieron la compilación.
+- **Preview:** `npm run preview`; aplicación cargada y recorridos principales comprobados sin errores bloqueantes observados en la consola del navegador.
+- **Despliegue:** aplicación publicada en Vercel en https://pulso-abierto-eight.vercel.app.
+- **Rutas directas en producción:** se detectó inicialmente un error al recargar una ruta de detalle. Se agregó la regla SPA en `vercel.json`, se publicó la corrección y se verificó que la página de detalle permanezca disponible al recargarla.
+- **Fecha de verificación:** 13 de diciembre de 2026.
