@@ -1,0 +1,31 @@
+RESPUESTAS – ACTIVIDAD 3
+Pulso Abierto – Melina Corbalán
+
+1. Clasificación del estado
+
+Dato | Uso | Ubicación y motivo
+Término de búsqueda/filtro | Formulario y listado | Estado local en QueryControls/HomePage; afecta solo a la vista de consulta.
+Favoritos | Tarjetas del listado y detalle | Estado global en Zustand; se comparte entre rutas y persiste en localStorage.
+Apertura/expansión | No existe acordeón ni expansión de tarjetas | No se agrega estado.
+Datos de API | Consulta y vista de detalle | Estado local de cada página; corresponde al ciclo de consulta de cada vista, no requiere store compartido.
+Carga/error/ausencia | Mensajes y acciones de consulta | Estado local de cada página para representar carga, error, vacío y éxito por separado.
+Cantidad visible | Contador del listado | Dato derivado de precios, búsqueda y filtro; no se guarda como estado.
+
+2. Zustand
+Se creó un store tipado con favoriteIds y toggleFavorite. La actualización agrega o filtra IDs de manera inmutable. Listado y detalle consultan el store con selectores. La cantidad de favoritos se deriva de la colección. El store persiste solo favoriteIds.
+
+3. Servicio y estados
+getCryptoPrices mantiene la URL y el fetch dentro de la capa de servicio, verifica response.ok, procesa JSON, valida la respuesta y devuelve CryptoPrices. Las páginas presentan estados inicial, carga, resultado, sin datos o error; el error permite reintentar. HomePage descarta respuestas anteriores mediante un contador de solicitud. El detalle ignora resultados de efectos desmontados.
+
+4. Persistencia
+Evidencia manual en navegador: 1) consulté las tres cotizaciones; 2) marqué Bitcoin y el botón mostró “Marcada como favorita”; 3) recargué la página y volví a consultar: el botón siguió marcado; 4) desmarqué Bitcoin y recargué nuevamente: continuó desmarcado. El store serializa exclusivamente favoriteIds, por lo que carga y error no se persisten.
+
+5. Pruebas
+Vitest, jsdom, Testing Library y user-event. Comando: npm run test. Resultado final: 2 archivos, 6 pruebas aprobadas. Se verifican marca/desmarca y almacenamiento, estado de carga y resultado, error con reintento, favorito accesible desde el detalle y reflejado en el listado, y servicio con respuestas HTTP exitosa y fallida. No se hacen solicitudes reales en pruebas.
+
+6. Diagnóstico y consulta de IA
+Situación reproducida: una consulta falla de forma controlada con /?demo=error. Esperado: mensaje entendible y acción para reintentar. Observado: aparece el mensaje de conexión/API y el botón “Reintentar consulta”. Evidencia observada: interfaz del navegador y árbol de accesibilidad con el mensaje y botón; las pruebas automatizadas vuelven a ejecutar la consulta simulada y confirman el resultado exitoso. Hipótesis: el estado de error debía conservar una acción de recuperación. Cambio: se mantuvo la acción de reintento en el componente de estado y se agregó una prueba que simula rechazo y posterior éxito. Verificación: npm run test (6/6) y npm run build completaron correctamente.
+
+Consulta delimitada a la herramienta de IA: “En esta aplicación, HomePage mantiene los favoritos en useState y CryptoDetailPage no comparte esa selección. ¿Qué cambio mínimo permitiría compartir favoritos entre listado y detalle, conservarlos después de recargar y no globalizar carga/error?” Información aportada: estructura de las dos páginas, estado local previo y requisitos de la actividad. Síntesis propuesta: store Zustand tipado con IDs, acción inmutable, selectores por vista y persistencia parcial solo de favoritos; mantener estados de consulta localmente. Decisión: se aceptó. Verificación técnica: pruebas de interacción entre vistas y persistencia, comprobación manual antes/después de recargar, typecheck y build.
+
+La interfaz de navegador disponible durante este trabajo no expuso las pestañas de Consola/Almacenamiento de DevTools. Por eso, la evidencia manual registrada corresponde al resultado observable en el navegador y la persistencia tras recargar; no se afirma haber inspeccionado el panel interno de DevTools.
