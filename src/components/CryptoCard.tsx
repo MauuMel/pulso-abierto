@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import type { CryptoInfo } from '../types';
 import { currencyFormatter } from '../data/cryptocurrencies';
+import { FavoriteButton } from './FavoriteButton';
 
 interface CryptoCardProps { coin: CryptoInfo; price: number; isFavorite: boolean; onToggleFavorite: (id: CryptoInfo['id']) => void; }
 export function CryptoCard({ coin, price, isFavorite, onToggleFavorite }: CryptoCardProps) {
@@ -10,7 +11,7 @@ export function CryptoCard({ coin, price, isFavorite, onToggleFavorite }: Crypto
       <p className="crypto-price-label">Precio en dólares estadounidenses</p>
       <p className="crypto-price">US$ {currencyFormatter.format(price)}</p>
       <div className="card-actions">
-        <button className="favorite-button" type="button" aria-pressed={isFavorite} onClick={() => onToggleFavorite(coin.id)}>{isFavorite ? '★ Marcada como favorita' : '☆ Marcar como favorita'}</button>
+        <FavoriteButton coinId={coin.id} isFavorite={isFavorite} onToggleFavorite={onToggleFavorite} />
         <Link className="detail-link" to={`/criptomonedas/${coin.id}`}>Ver detalle</Link>
       </div>
     </article>

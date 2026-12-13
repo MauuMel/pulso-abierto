@@ -4,6 +4,7 @@ import { cryptocurrencies, currencyFormatter } from '../data/cryptocurrencies';
 import { getCryptoPrices } from '../services/cryptoService';
 import type { CryptoPrices } from '../types';
 import { useFavoritesStore } from '../stores/favoritesStore';
+import { FavoriteButton } from '../components/FavoriteButton';
 
 export function CryptoDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -42,7 +43,7 @@ export function CryptoDetailPage() {
   return <section className="detail-panel">
     <Link to="/" className="back-link">← Volver a las cotizaciones</Link>
     <p className="eyebrow">DETALLE DE ACTIVO</p><h1>{coin.name} ({coin.ticker})</h1>
-    <button className="favorite-button" type="button" aria-pressed={isFavorite} onClick={() => toggleFavorite(coin.id)}>{isFavorite ? '★ Marcada como favorita' : '☆ Marcar como favorita'}</button>
+    <FavoriteButton coinId={coin.id} isFavorite={isFavorite} onToggleFavorite={toggleFavorite} />
     <p className="detail-description">{coin.description}</p>
     <h2>Precio actual</h2>
     {loading ? (
